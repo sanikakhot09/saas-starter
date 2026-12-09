@@ -1,0 +1,32 @@
+
+fastapi
+uvicorn[standard]
+
+# Database
+sqlalchemy
+psycopg2-binary
+alembic
+
+# Validation
+pydantic
+pydantic-settings
+email-validator
+
+# Authentication
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt
+
+# File uploads
+python-multipart
+Pillow
+
+# PDF invoice generation
+reportlab
+
+# Environment variables
+python-dotenv
+
+# Testing
+pytest
+httpx
