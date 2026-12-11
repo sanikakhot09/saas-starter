@@ -51,7 +51,7 @@ Follow this order so backend contracts exist before frontend wiring:
 4. **UI & Pages (`frontend/components/` & `frontend/app/`)**:
    - Read `frontend/node_modules/next/dist/docs/` before writing Next.js 16 code (per [frontend/AGENTS.md](../frontend/AGENTS.md)).
    - Build forms with React Hook Form + Zod, display loading/empty/error states, and enforce responsive Desktop/Tablet/Mobile layout with Tailwind CSS + DaisyUI.
-5. **Guards & Navigation**: Gate `/dashboard/*` routes and hide unauthorized navigation items by role (`SUPER_ADMIN`, `ADMIN`, `MEMBER`).
+5. **Guards & Navigation**: Use the frontend `AuthGate` to refresh and verify client auth state before rendering protected pages. Do not rely on a Next.js proxy to check the refresh cookie: it is scoped to the API refresh endpoint and is not sent with frontend page requests. Hide unauthorized navigation items by role (`SUPER_ADMIN`, `ADMIN`, `MEMBER`); backend FastAPI dependencies remain the security boundary.
 
 ### Phase C — Cross-Stack Verification
 1. Run backend tests (`pytest -v` in `backend/`).

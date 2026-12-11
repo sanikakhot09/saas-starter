@@ -12,15 +12,16 @@
 | Route Area | Purpose | Access |
 | :--- | :--- | :--- |
 | `/` | Home or auth redirect | Public |
-| `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` | Authentication flows *(align links consistently with actual `frontend/app/auth/*` folders)* | Public (redirect authenticated users to `/dashboard`) |
-| `/dashboard` | Overview metrics (`StatCard`, total users, active sessions, current theme, recent audit activity) | Authenticated |
+| `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password` | Login, registration and email verification, email-based password recovery, and reset-link flow | Public (redirect signed-in admins to `/dashboard` and members to `/dashboard/profile`) |
+| `/dashboard` | Overview metrics (`StatCard`, total users, the signed-in admin's active sessions, current theme, recent audit activity) | `ADMIN`, `SUPER_ADMIN` |
 | `/dashboard/profile` | Profile details, avatar upload, personal theme mode | Authenticated |
 | `/dashboard/sessions` | Active sessions list, revoke device, logout other devices | Authenticated |
-| `/dashboard/users` | Searchable, paginated user table, create/edit user, role & status actions | `ADMIN`, `SUPER_ADMIN` |
+| `/dashboard/users` | Searchable, paginated user table and account creation; admins can deactivate/reactivate or delete members, while only super admins can change roles or send reset links to admin accounts | `ADMIN`, `SUPER_ADMIN` |
+| `/dashboard/roles` | List roles; create, update, and delete custom roles (super-admin mutations only) | `ADMIN`, `SUPER_ADMIN` |
 | `/dashboard/settings/branding` | White-label branding, feature toggles, DaisyUI theme & custom palette editor | `ADMIN`, `SUPER_ADMIN` |
 
-- **Dashboard Shell**: Collapsible `Sidebar` (hide unauthorized links per role), `Navbar` (brand logo/name, `ThemeSwitcher`, `UserDropdown`), and `Breadcrumbs`.
-- **Guards**: Protect `/dashboard/*` with auth + role guards, redirecting unauthenticated users to login and unauthorized users to a safe/access-denied view.
+- **Dashboard Shell**: Collapsible `Sidebar` (hide unauthorized links per role), `Navbar` (brand logo/name, `ThemeSwitcher`, `UserDropdown`), and `Breadcrumbs`. Members are sent to their profile after login and cannot access the admin overview.
+- **Guards**: `AuthGate` refreshes and verifies client auth state before rendering `/dashboard/*`, then redirects unauthenticated users and members away from admin-only routes. The HttpOnly refresh cookie is scoped to the API refresh endpoint, so it is unavailable to a Next.js proxy guarding frontend routes. Every protected API route still validates the access token and role with FastAPI dependencies.
 
 ---
 

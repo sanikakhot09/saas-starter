@@ -18,19 +18,11 @@ class EmailSender(ABC):
         """Send an email message to the target recipient."""
 
     @abstractmethod
-    async def send_password_reset_email(
-        self,
-        *,
-        to_email: str,
-        reset_url: str,
-    ) -> None:
-        """Send a password reset link to the user."""
-
-    @abstractmethod
     async def send_verification_email(
         self,
         *,
         to_email: str,
         verification_url: str,
+        verification_token: str,
     ) -> None:
-        """Send an email verification link to the user."""
+        """Send a verification link and copyable token to the user."""

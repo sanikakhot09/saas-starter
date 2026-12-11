@@ -25,6 +25,8 @@
 - Expired reset token.
 - Already-used reset token.
 - Invalid reset token.
+- Reset password confirmation mismatch.
+- Unknown email gets the same forgot-password response as a registered email.
 
 ## 4. RBAC Tests
 

@@ -78,7 +78,6 @@ Suggested setting keys:
 - active_theme
 - custom_palettes
 - allow_registration
-- require_email_verification
 
 ### user_preferences
 - id: UUID, Primary Key

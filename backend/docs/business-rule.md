@@ -24,10 +24,12 @@
 
 ## 4. Password Recovery
 
+- Send reset links only to the registered email address and use a generic response for unknown addresses.
 - Reset tokens expire after 15 minutes.
 - Tokens are single-use.
 - Store token hashes.
 - Password reset must invalidate previous reset tokens.
+- New password and confirmation must match.
 
 ## 5. User Management
 

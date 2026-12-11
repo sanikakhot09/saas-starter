@@ -16,11 +16,13 @@ API Documentation:
 |---|---|---|
 | POST | /auth/register | Register user |
 | POST | /auth/login | Login user |
+| POST | /auth/forgot-password | Send a reset link to the registered email |
 | POST | /auth/refresh | Refresh access token |
 | POST | /auth/logout | Logout current session |
-| POST | /auth/logout-all | Logout other sessions |
+| POST | /auth/logout-all | Logout all sessions |
 | GET  | /auth/me | Get logged-in user |
-| POST | /auth/forgot-password | Request password reset |
+| POST | /auth/users | Create member publicly or create account with admin auth |
+| GET | /auth/users/{id} | Get user details (admin only) |
 | POST | /auth/reset-password | Reset password |
 | POST | /auth/verify-email | Verify email |
 
@@ -33,8 +35,6 @@ API Documentation:
 | POST | /users/me/avatar | Upload avatar |
 | PUT | /users/me/password | Change password |
 | GET | /users | List users |
-| POST | /users | Create user |
-| GET | /users/{id} | Get user details |
 | PUT | /users/{id} | Update user |
 | PATCH | /users/{id}/role | Change user role |
 | PATCH | /users/{id}/status | Activate/deactivate user |

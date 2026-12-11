@@ -32,7 +32,7 @@ Use JWT-based authentication with access tokens and refresh tokens.
 2. Find user by email.
 3. Verify password hash.
 4. Check account status.
-5. Check email verification policy.
+5. Require email verification for public self-registered accounts.
 6. Create a user session.
 7. Generate access and refresh tokens.
 8. Return access token and set refresh cookie.

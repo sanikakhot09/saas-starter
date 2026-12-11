@@ -22,7 +22,7 @@ It is organized so both developers and AI assistants (**Claude**, **Gemini**, **
 
 - **Backend (`backend/`)**: Python 3.11+, FastAPI, PostgreSQL, SQLAlchemy 2.0 (Async / `asyncpg` target), Alembic, Pydantic v2, JWT + `bcrypt`, Pytest.
 - **Frontend (`frontend/`)**: Next.js `16.5.1` (App Router), React `19.3.1`, TypeScript, Tailwind CSS `4.3.3` + DaisyUI, TanStack Query, React Hook Form + Zod.
-- **Current Status**: Feature-based modular skeleton (`backend/app/modules/{auth,users,roles,sessions,branding,settings}/` and `backend/app/core/interfaces/{email.py,storage.py}` + `frontend/features/*`). Core module files and `backend/app/main.py` are ready to be implemented following this `docs/` specification.
+- **Current Status**: Track A implementation with modular FastAPI endpoints, async persistence, authentication/session lifecycle, RBAC, profile and admin screens, global branding/themes, migrations/seeding, and a Next.js App Router UI. See the root [README](../README.md) for setup and known production deployment requirements.
 - **Next.js 16 Agent Rules**: Always also follow [frontend/AGENTS.md](../frontend/AGENTS.md) when modifying `frontend/`.
 
 ---
