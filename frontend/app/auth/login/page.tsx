@@ -1,5 +1,10 @@
 import { AuthForm } from "@/features/auth/auth-form";
+import { AuthenticatedUserRedirect } from "@/components/auth/authenticated-user-redirect";
 
 export default function LoginPage() {
-  return <AuthForm mode="login" />;
+  return (
+    <AuthenticatedUserRedirect>
+      <AuthForm mode="login" />
+    </AuthenticatedUserRedirect>
+  );
 }

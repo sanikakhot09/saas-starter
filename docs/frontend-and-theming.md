@@ -12,7 +12,7 @@
 | Route Area | Purpose | Access |
 | :--- | :--- | :--- |
 | `/` | Home or auth redirect | Public |
-| `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password` | Login, registration and email verification, email-based password recovery, and reset-link flow | Public (redirect signed-in admins to `/dashboard` and members to `/dashboard/profile`) |
+| `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password` | Login, registration and email verification, email-based password recovery, and reset-link flow | Public; authenticated users are redirected away from login/register to `/dashboard` (admins) or `/dashboard/profile` (members) |
 | `/dashboard` | Overview metrics (`StatCard`, total users, the signed-in admin's active sessions, current theme, recent audit activity) | `ADMIN`, `SUPER_ADMIN` |
 | `/dashboard/profile` | Profile details, avatar upload, personal theme mode | Authenticated |
 | `/dashboard/sessions` | Active sessions list, revoke device, logout other devices | Authenticated |
@@ -22,6 +22,7 @@
 
 - **Dashboard Shell**: Collapsible `Sidebar` (hide unauthorized links per role), `Navbar` (brand logo/name, `ThemeSwitcher`, `UserDropdown`), and `Breadcrumbs`. Members are sent to their profile after login and cannot access the admin overview.
 - **Guards**: `AuthGate` refreshes and verifies client auth state before rendering `/dashboard/*`, then redirects unauthenticated users and members away from admin-only routes. The HttpOnly refresh cookie is scoped to the API refresh endpoint, so it is unavailable to a Next.js proxy guarding frontend routes. Every protected API route still validates the access token and role with FastAPI dependencies.
+- **Auth entry pages**: Login and registration wait for session refresh to finish and redirect authenticated users to their role-appropriate dashboard, preventing signed-in users from reopening either page.
 
 ---
 
