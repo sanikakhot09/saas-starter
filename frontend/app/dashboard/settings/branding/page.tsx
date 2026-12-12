@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Eye, Palette, Save, UploadCloud } from "lucide-react";
+import { Check, Eye, Palette, Pencil, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { apiRequest } from "@/lib/api/client";
 import type { Branding } from "@/lib/branding";
@@ -49,6 +49,23 @@ export default function BrandingPage() {
     }
   }
 
+  async function deleteAsset(kind: "logo" | "favicon") {
+    const key = kind === "logo" ? "app_logo" : "app_favicon";
+    if (!values[key]) return;
+    try {
+      const result = await apiRequest<Record<string, string | null>>(`/settings/${kind}`, { method: "DELETE" });
+      const next = { ...values, [key]: result[key] };
+      setValues(next);
+      setBranding(next);
+      setMessage(`${kind === "logo" ? "Logo" : "Favicon"} deleted.`);
+      setError("");
+      void queryClient.invalidateQueries({ queryKey: ["branding"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The image could not be deleted.");
+    }
+  }
+
   function chooseTheme(theme: string) {
     setValues({ ...values, active_theme: theme });
     applyTheme(theme, values.custom_palettes);
@@ -74,7 +91,7 @@ export default function BrandingPage() {
         <label className="form-control min-w-0 md:col-span-2"><span className="label-text font-medium">Footer text</span><input className="input input-bordered w-full" maxLength={300} value={values.footer_text} onChange={(event) => setValues({ ...values, footer_text: event.target.value })} /></label>
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {(["logo", "favicon"] as const).map((kind) => <div key={kind} className="rounded-xl border border-base-200 p-4"><div className="flex items-center justify-between"><div><p className="text-sm font-medium">{kind === "logo" ? "Primary logo" : "Browser favicon"}</p><p className="mt-1 text-xs text-base-content/50">PNG, JPEG, WebP or ICO · max 5 MB</p></div><label className="btn btn-ghost btn-sm"><UploadCloud size={15} />Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" className="sr-only" onChange={(event) => void uploadAsset(kind, event.target.files?.[0])} /></label></div>
+        {(["logo", "favicon"] as const).map((kind) => <div key={kind} className="rounded-xl border border-base-200 p-4"><div className="flex items-center justify-between"><div><p className="text-sm font-medium">{kind === "logo" ? "Primary logo" : "Browser favicon"}</p><p className="mt-1 text-xs text-base-content/50">PNG, JPEG, WebP or ICO · max 5 MB</p></div><div className="flex gap-1"><label className="btn btn-ghost btn-sm" title={kind === "logo" ? "Replace logo" : "Replace favicon"}><Pencil size={15} />{kind === "logo" ? (values.app_logo ? "Edit" : "Upload") : (values.app_favicon ? "Edit" : "Upload")}<input type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" className="sr-only" onChange={(event) => { void uploadAsset(kind, event.target.files?.[0]); event.target.value = ""; }} /></label><button type="button" className="btn btn-ghost btn-sm text-error" title={`Delete ${kind}`} aria-label={`Delete ${kind}`} disabled={!(kind === "logo" ? values.app_logo : values.app_favicon)} onClick={() => void deleteAsset(kind)}><Trash2 size={15} />Delete</button></div></div>
           <div className="mt-4 flex min-h-16 items-center gap-3 rounded-lg bg-base-200/50 p-3">{assetUrl(kind === "logo" ? values.app_logo : values.app_favicon) ? <Image unoptimized src={assetUrl(kind === "logo" ? values.app_logo : values.app_favicon)!} width={kind === "logo" ? 140 : 36} height={36} alt={`${kind} preview`} className="max-h-9 w-auto object-contain" /> : <span className="text-xs text-base-content/45">No {kind} uploaded — using the default mark</span>}<span className="ml-auto flex items-center gap-1 text-[10px] text-base-content/40"><Eye size={12} />Preview</span></div>
         </div>)}
       </div>

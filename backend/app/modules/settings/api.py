@@ -88,9 +88,13 @@ async def upload_logo(
     session: AsyncSession = Depends(get_db),
 ):
     path = await _store_image(file, "logo")
-    values = await SettingsService(session).public_settings()
+    service = SettingsService(session)
+    values = await service.public_settings()
+    previous_path = values["app_logo"]
     values["app_logo"] = path
-    await SettingsService(session).update_branding(values, user.id)
+    await service.update_branding(values, user.id)
+    if isinstance(previous_path, str):
+        await LocalFileStorage().delete(previous_path)
     return success({"app_logo": path}, "Logo uploaded")
 
 
@@ -101,7 +105,41 @@ async def upload_favicon(
     session: AsyncSession = Depends(get_db),
 ):
     path = await _store_image(file, "favicon")
-    values = await SettingsService(session).public_settings()
+    service = SettingsService(session)
+    values = await service.public_settings()
+    previous_path = values["app_favicon"]
     values["app_favicon"] = path
-    await SettingsService(session).update_branding(values, user.id)
+    await service.update_branding(values, user.id)
+    if isinstance(previous_path, str):
+        await LocalFileStorage().delete(previous_path)
     return success({"app_favicon": path}, "Favicon uploaded")
+
+
+@router.delete("/logo")
+async def delete_logo(
+    user: User = Depends(admin_access),
+    session: AsyncSession = Depends(get_db),
+):
+    service = SettingsService(session)
+    values = await service.public_settings()
+    previous_path = values["app_logo"]
+    values["app_logo"] = None
+    await service.update_branding(values, user.id)
+    if isinstance(previous_path, str):
+        await LocalFileStorage().delete(previous_path)
+    return success({"app_logo": None}, "Logo deleted")
+
+
+@router.delete("/favicon")
+async def delete_favicon(
+    user: User = Depends(admin_access),
+    session: AsyncSession = Depends(get_db),
+):
+    service = SettingsService(session)
+    values = await service.public_settings()
+    previous_path = values["app_favicon"]
+    values["app_favicon"] = None
+    await service.update_branding(values, user.id)
+    if isinstance(previous_path, str):
+        await LocalFileStorage().delete(previous_path)
+    return success({"app_favicon": None}, "Favicon deleted")
