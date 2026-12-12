@@ -489,6 +489,7 @@ async def test_cors_allows_auth_tab_id_header(client):
 @pytest.mark.asyncio
 async def test_register_login_refresh_and_logout(client, monkeypatch):
     from types import SimpleNamespace
+    from datetime import datetime, timedelta, timezone
     from urllib.parse import parse_qs, urlparse
     from unittest.mock import AsyncMock
 
@@ -531,6 +532,13 @@ async def test_register_login_refresh_and_logout(client, monkeypatch):
         )
         assert stored_token.token_hash == hash_token(verification_token)
         assert stored_token.token_hash != verification_token
+        now = datetime.now(timezone.utc)
+        expires_at = stored_token.expires_at
+        if expires_at.tzinfo is not None:
+            expires_at = expires_at.astimezone(timezone.utc).replace(tzinfo=None)
+        now = now.replace(tzinfo=None)
+        assert expires_at >= now + timedelta(minutes=14)
+        assert expires_at <= now + timedelta(minutes=16)
 
     unverified_login = await client.post("/api/v1/auth/login", json={
         "email": "taylor@example.com",
@@ -602,6 +610,8 @@ async def test_verification_email_displays_copyable_token(monkeypatch):
     message = send_email.await_args.kwargs
     assert token in message["text_body"]
     assert token in message["html_body"]
+    assert "expires in 15 minutes" in message["text_body"]
+    assert "expires in 15 minutes" in message["html_body"]
 
 
 @pytest.mark.asyncio
@@ -696,6 +706,13 @@ async def test_member_cannot_change_global_branding(client):
         },
     )
     assert response.status_code == 403
+
+    for asset in ("logo", "favicon"):
+        delete_response = await client.delete(
+            f"/api/v1/settings/{asset}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert delete_response.status_code == 403
 
 
 @pytest.mark.asyncio

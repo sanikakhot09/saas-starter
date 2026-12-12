@@ -30,12 +30,12 @@ class SMTPEmailSender(EmailSender):
             text_body=(
                 f"Verify your email address: {verification_url}\n\n"
                 f"Verification token: {verification_token}\n"
-                "This token expires in 24 hours."
+                "This token expires in 15 minutes."
             ),
             html_body=(
                 f'<p><a href="{safe_url}">Verify email</a></p>'
                 f"<p>Verification token: <code>{safe_token}</code></p>"
-                "<p>This token expires in 24 hours.</p>"
+                "<p>This token expires in 15 minutes.</p>"
             ),
         )
 

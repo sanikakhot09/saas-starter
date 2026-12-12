@@ -25,7 +25,7 @@ Standard HTTP codes: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `50
 | **Profile (Self)** | `GET /users/me`, `PUT /users/me`, `POST /users/me/avatar`, `DELETE /users/me/avatar`, `PUT /users/me/password` | Authenticated (`MEMBER`, `ADMIN`, `SUPER_ADMIN`) |
 | **Users (Admin)** | `GET /users`, `PUT /users/{id}`, `PATCH /users/{id}/role`, `PATCH /users/{id}/status`, `DELETE /users/{id}` | `ADMIN`, `SUPER_ADMIN` |
 | **Sessions** | `GET /sessions`, `DELETE /sessions/{id}`, `POST /sessions/logout-others` | Authenticated (own sessions) |
-| **Settings & Branding** | `GET /settings/public` (Public); `GET /settings/branding`, `PUT /settings/branding`, `POST /settings/logo`, `POST /settings/favicon`, `GET /settings/themes`, `PUT /settings/theme` | `GET /settings/public` is Public; branding/theme updates require `ADMIN` or `SUPER_ADMIN` |
+| **Settings & Branding** | `GET /settings/public` (Public); `GET /settings/branding`, `PUT /settings/branding`, `POST /settings/logo`, `DELETE /settings/logo`, `POST /settings/favicon`, `DELETE /settings/favicon`, `GET /settings/themes`, `PUT /settings/theme` | `GET /settings/public` is Public; branding/theme updates require `ADMIN` or `SUPER_ADMIN` |
 | **Dashboard** | `GET /dashboard/overview` (workspace user total and signed-in admin's active session count), `GET /dashboard/audit-logs` | `ADMIN`, `SUPER_ADMIN` |
 | **Roles** | `GET /roles`, `GET /roles/dropdown`, `POST /roles`, `PATCH /roles/{role_id}`, `DELETE /roles/{role_id}` | Listing/dropdown: `ADMIN`, `SUPER_ADMIN`; mutations: `SUPER_ADMIN` |
 
@@ -40,7 +40,7 @@ Standard HTTP codes: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `50
    - **Frontend 401 Interceptor**: On `401`, trigger a single `POST /auth/refresh` call (deduplicating concurrent 401s), update the in-memory access token, and retry the original request once. If refresh fails, clear auth state and redirect to login.
 4. **Multi-Session Support**: Each login creates an independent `user_sessions` record (`device_info`, `user_agent`, `ip_address`, `last_active`). Users can revoke a single session or call `POST /sessions/logout-others` to revoke other devices while keeping the current session active. `POST /auth/logout-all` revokes every session, including the current one.
 5. **Email Verification**:
-   - `POST /auth/register` always sends a verification link and a copyable verification token before public self-registered members can sign in. In development without SMTP, both are logged by the console email provider.
+   - `POST /auth/register` always sends a 15-minute, single-use verification link and a copyable verification token before public self-registered members can sign in. In development without SMTP, both are logged by the console email provider.
    - `ADMIN` and `SUPER_ADMIN` accounts may sign in without email verification. Accounts created by an administrator are marked verified; if an unverified member is promoted to an admin role, the role-based exemption applies.
    - `POST /auth/verify-email` accepts the link token, marks the account verified, and rejects expired or already-used tokens. The frontend then redirects to login and confirms that registration succeeded. Publicly registered members cannot sign in until verification.
 6. **Password Reset**:
@@ -76,6 +76,7 @@ Standard HTTP codes: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `50
 ## 5. File Uploads & Validation Alignment
 
 - **Upload Endpoints**: `POST /users/me/avatar`, `POST /settings/logo`, `POST /settings/favicon`.
+- **Brand Asset Management**: Uploading a logo or favicon replaces the previous asset and removes the old local file. `DELETE /settings/logo` and `DELETE /settings/favicon` clear their setting and remove the stored file.
 - **Dev Storage**: `backend/uploads/avatars/` and `backend/uploads/branding/` (store relative path or public URL in PostgreSQL; use S3-compatible storage in production).
 - **Security Checks**: Validate extension, MIME type, and file signature (`JPEG`, `PNG`, `WebP`; sanitized `SVG` only where explicitly permitted for branding), enforce size limits, generate safe server-side filenames, prevent path traversal, and never store uploads in executable directories.
 - **Validation Sync**: Frontend uses React Hook Form + Zod (`frontend/features/*`) for immediate UX feedback; backend Pydantic v2 validation remains authoritative.

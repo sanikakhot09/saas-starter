@@ -54,7 +54,7 @@ class AuthService:
         token = new_opaque_token()
         self.session.add(EmailVerificationToken(
             user_id=user.username, token_hash=hash_token(token),
-            expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=15),
         ))
         await self.email_sender.send_verification_email(
             to_email=user.email,
