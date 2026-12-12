@@ -1,6 +1,9 @@
+from uuid import UUID
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.dashboard.repositories import DashboardRepository
+from app.modules.settings.repositories import SettingsRepository
 from app.modules.settings.services import SettingsService
 
 
@@ -27,3 +30,14 @@ class DashboardService:
             }
             for row, user_name in await self.repository.audit_logs(limit)
         ]
+
+    async def clear_audit_logs(self, actor_id: UUID) -> int:
+        deleted_count = await self.repository.clear_audit_logs()
+        await SettingsRepository(self.session).audit(
+            user_id=actor_id,
+            action="audit_logs.cleared",
+            entity_type="audit_logs",
+            details={"deleted_count": deleted_count},
+        )
+        await self.session.commit()
+        return deleted_count

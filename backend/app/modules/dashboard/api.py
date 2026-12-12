@@ -25,3 +25,15 @@ async def audit_logs(
     session: AsyncSession = Depends(get_db),
 ):
     return success({"items": await DashboardService(session).audit_logs(limit)})
+
+
+@router.delete("/audit-logs")
+async def clear_audit_logs(
+    user: User = Depends(require_role("SUPER_ADMIN")),
+    session: AsyncSession = Depends(get_db),
+):
+    deleted_count = await DashboardService(session).clear_audit_logs(user.id)
+    return success(
+        {"deleted_count": deleted_count},
+        message="Audit logs cleared successfully",
+    )

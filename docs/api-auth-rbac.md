@@ -26,7 +26,7 @@ Standard HTTP codes: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `50
 | **Users (Admin)** | `GET /users`, `PUT /users/{id}`, `PATCH /users/{id}/role`, `PATCH /users/{id}/status`, `DELETE /users/{id}` | `ADMIN`, `SUPER_ADMIN` |
 | **Sessions** | `GET /sessions`, `DELETE /sessions/{id}`, `POST /sessions/logout-others` | Authenticated (own sessions) |
 | **Settings & Branding** | `GET /settings/public` (Public); `GET /settings/branding`, `PUT /settings/branding`, `POST /settings/logo`, `DELETE /settings/logo`, `POST /settings/favicon`, `DELETE /settings/favicon`, `GET /settings/themes`, `PUT /settings/theme` | `GET /settings/public` is Public; branding/theme updates require `ADMIN` or `SUPER_ADMIN` |
-| **Dashboard** | `GET /dashboard/overview` (workspace user total and signed-in admin's active session count), `GET /dashboard/audit-logs` | `ADMIN`, `SUPER_ADMIN` |
+| **Dashboard** | `GET /dashboard/overview`, `GET /dashboard/audit-logs`, `DELETE /dashboard/audit-logs` | Read: `ADMIN`, `SUPER_ADMIN`; clear: `SUPER_ADMIN` |
 | **Roles** | `GET /roles`, `GET /roles/dropdown`, `POST /roles`, `PATCH /roles/{role_id}`, `DELETE /roles/{role_id}` | Listing/dropdown: `ADMIN`, `SUPER_ADMIN`; mutations: `SUPER_ADMIN` |
 
 ---
@@ -70,6 +70,7 @@ Standard HTTP codes: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `50
 - Inactive users cannot log in; incorrect passwords return a generic error. Login with an unregistered email prompts the user to register first.
 - Auth routes have in-process per-IP request limits. For multi-worker or multi-instance production deployments, replace this with a shared rate-limit store. Configure CORS for trusted frontend origins, keep cookie-authenticated refresh requests same-site, and never log passwords or raw tokens.
 - Record audit logs for login/logout, failed auth, user create/delete, role/status changes, branding updates, password changes, and session revocations.
+- `DELETE /dashboard/audit-logs` is restricted to `SUPER_ADMIN`. It deletes existing audit entries and records `audit_logs.cleared` with the number deleted so the clearing action remains auditable.
 
 ---
 

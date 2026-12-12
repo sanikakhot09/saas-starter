@@ -160,6 +160,78 @@ async def test_dashboard_audit_logs_include_actor_name(client):
 
 
 @pytest.mark.asyncio
+async def test_clear_audit_logs_is_super_admin_only_and_records_clear_action(client):
+    from datetime import datetime, timedelta, timezone
+    from uuid import uuid4
+    from sqlalchemy import select
+
+    from app.core.security import create_access_token, hash_password, hash_token
+    from app.modules.roles.models import Role
+    from app.modules.sessions.models import UserSession
+    from app.modules.settings.models import AuditLog
+    from app.modules.users.models import User
+
+    roles = ("ADMIN", "MEMBER", "SUPER_ADMIN")
+    tokens = {}
+    async with app.state.test_session_factory() as session:
+        role_rows = {
+            role.name: role
+            for role in await session.scalars(select(Role).where(Role.name.in_(roles)))
+        }
+        users = {
+            role: User(
+                username=f"clear-logs-{role.lower()}",
+                full_name=f"Clear Logs {role}",
+                email=f"clear-logs-{role.lower()}@example.com",
+                password_hash=hash_password("LongEnoughPassword123"),
+                role=role_rows[role].name,
+                is_active=True,
+                is_verified=True,
+            )
+            for role in roles
+        }
+        session.add_all(users.values())
+        await session.flush()
+
+        for role, user in users.items():
+            user_session = UserSession(
+                user_id=user.username,
+                refresh_token_hash=hash_token(str(uuid4())),
+                expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+            )
+            session.add(user_session)
+            await session.flush()
+            tokens[role] = create_access_token(user.id, user_session.id)
+
+        session.add_all([
+            AuditLog(user_id=users["ADMIN"].username, action="test.first"),
+            AuditLog(user_id=users["MEMBER"].username, action="test.second"),
+        ])
+        await session.commit()
+
+    for role in ("ADMIN", "MEMBER"):
+        response = await client.delete(
+            "/api/v1/dashboard/audit-logs",
+            headers={"Authorization": f"Bearer {tokens[role]}"},
+        )
+        assert response.status_code == 403
+
+    cleared = await client.delete(
+        "/api/v1/dashboard/audit-logs",
+        headers={"Authorization": f"Bearer {tokens['SUPER_ADMIN']}"},
+    )
+
+    assert cleared.status_code == 200
+    assert cleared.json()["data"]["deleted_count"] == 2
+    async with app.state.test_session_factory() as session:
+        remaining_logs = list(await session.scalars(select(AuditLog)))
+
+    assert len(remaining_logs) == 1
+    assert remaining_logs[0].action == "audit_logs.cleared"
+    assert remaining_logs[0].details == {"deleted_count": 2}
+
+
+@pytest.mark.asyncio
 async def test_dashboard_active_session_count_matches_signed_in_users_session_list(client):
     from datetime import datetime, timedelta, timezone
     from uuid import uuid4

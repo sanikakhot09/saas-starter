@@ -8,8 +8,9 @@
   2. **Password Recovery**: Forgot password generic response, valid reset token, expired token (`400`), already-used token (`400`), invalid token.
   3. **RBAC**: `MEMBER` receives `403 Forbidden` on dashboard overview, branding updates, or deleting another user; `ADMIN` manages permitted users but cannot modify protected `SUPER_ADMIN` accounts.
   4. **Active Sessions**: Dashboard's signed-in user's session count matches their session list and excludes expired or revoked sessions.
-  5. **Seeder Idempotency**: Running `python -m app.db.seed` twice creates roles, initial admin, and default settings without duplicates or overwriting existing admin passwords.
-  6. **Branding**: Update app name, logo, global theme, custom palettes, and verify `GET /settings/public`.
+  5. **Audit Logs**: Only `SUPER_ADMIN` can clear audit logs; the endpoint removes existing entries and leaves an `audit_logs.cleared` record with the deletion count.
+  6. **Seeder Idempotency**: Running `python -m app.db.seed` twice creates roles, initial admin, and default settings without duplicates or overwriting existing admin passwords.
+  7. **Branding**: Update app name, logo, global theme, custom palettes, and verify `GET /settings/public`.
 
 ### Commands (from `backend/`)
 ```bash

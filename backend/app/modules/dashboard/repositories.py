@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.sessions.repositories import SessionRepository
@@ -23,3 +23,7 @@ class DashboardRepository:
             .limit(limit)
         )
         return [(audit_log, user_name) for audit_log, user_name in result.all()]
+
+    async def clear_audit_logs(self) -> int:
+        result = await self.session.execute(delete(AuditLog))
+        return int(result.rowcount or 0)

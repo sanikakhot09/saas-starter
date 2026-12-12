@@ -16,6 +16,7 @@
 | `/dashboard` | Overview metrics (`StatCard`, total users, the signed-in admin's active sessions, current theme, recent audit activity) | `ADMIN`, `SUPER_ADMIN` |
 | `/dashboard/profile` | Profile details, avatar upload, personal theme mode | Authenticated |
 | `/dashboard/sessions` | Active sessions list, revoke device, logout other devices | Authenticated |
+| `/dashboard/audit` | Recent workspace audit events; clear all logs with a retained clear-action record | Read: `ADMIN`, `SUPER_ADMIN`; clear: `SUPER_ADMIN` |
 | `/dashboard/users` | Searchable, paginated user table and account creation; admins can deactivate/reactivate or delete members, while only super admins can change roles or send reset links to admin accounts | `ADMIN`, `SUPER_ADMIN` |
 | `/dashboard/roles` | List roles; create, update, and delete custom roles (super-admin mutations only) | `ADMIN`, `SUPER_ADMIN` |
 | `/dashboard/settings/branding` | White-label branding, feature toggles, DaisyUI theme & custom palette editor | `ADMIN`, `SUPER_ADMIN` |
